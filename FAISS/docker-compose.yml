@@ -1,0 +1,31 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  faiss-db-service:
+    build: ./FAISS
+    container_name: faiss-db-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data  # Для хранения бэкапов
+      - ./models:/root/.cache/torch/sentence_transformers  # Кэш моделей
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  football-analyzer:
+    build: ./analyzer
+    container_name: football-analyzer
+    ports:
+      - "8001:8001"
+    depends_on:
+      - faiss-db-service
+    environment:
+      - FAISS_SERVICE_URL=http://faiss-db-service:8000
+    restart: unless-stopped

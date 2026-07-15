@@ -1,0 +1,2 @@
+"server": "ip","username":"username", "password":"userpassword"
+
